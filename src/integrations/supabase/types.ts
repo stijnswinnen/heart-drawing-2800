@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "12.2.3 (519615d)"
+    PostgrestVersion: "12.2.3"
   }
   public: {
     Tables: {
@@ -22,6 +22,7 @@ export type Database = {
           name: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           color?: string
           created_at?: string
@@ -49,6 +50,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           heart_user_id?: string | null
@@ -78,6 +80,7 @@ export type Database = {
           video_job_id: string | null
           video_path: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           updated_at?: string
@@ -102,6 +105,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           heart_user_id?: string | null
@@ -150,6 +154,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           created_at?: string
@@ -214,6 +219,7 @@ export type Database = {
           verification_token: string | null
           verification_token_expires_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -255,6 +261,7 @@ export type Database = {
           ip_address: unknown
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           details?: Json | null
@@ -281,6 +288,7 @@ export type Database = {
           processed_count: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           id?: string
@@ -324,6 +332,7 @@ export type Database = {
           user_id: string
           video_path: string | null
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           created_at?: string
@@ -375,6 +384,7 @@ export type Database = {
           role: Database["public"]["Enums"]["user_role"] | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           email?: string | null
@@ -399,9 +409,18 @@ export type Database = {
       }
     }
     Functions: {
-      cleanup_expired_verification_tokens: { Args: never; Returns: number }
-      cleanup_unverified_profiles: { Args: never; Returns: number }
-      get_current_user_role: { Args: never; Returns: string }
+      cleanup_expired_verification_tokens: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      cleanup_unverified_profiles: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      get_current_user_role: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_profile_minimal_by_email: {
         Args: { p_email: string }
         Returns: {
@@ -416,7 +435,7 @@ export type Database = {
           name: string
         }[]
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       set_admin_role: { Args: { user_email: string }; Returns: undefined }
       verify_profile_secure: {
         Args: { p_email: string; p_token: string }
