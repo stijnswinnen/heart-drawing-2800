@@ -37,6 +37,7 @@ export const LocationHero = ({
   const imgRef = useRef<HTMLImageElement | null>(null);
   const hintRef = useRef<HTMLDivElement | null>(null);
   const [loaded, setLoaded] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let scrollY = 0;
@@ -118,8 +119,12 @@ export const LocationHero = ({
   // Handle cached images (already loaded before React hydration)
   useEffect(() => {
     const img = imgRef.current;
+    setFailed(false);
+    setLoaded(false);
     if (img?.complete && img.naturalWidth > 0) {
       setLoaded(true);
+    } else if (img?.complete) {
+      setFailed(true);
     }
   }, [imageUrl]);
 
@@ -135,11 +140,11 @@ export const LocationHero = ({
           height: "100svh",
           margin: 0,
           background: "#1a1612",
-          backgroundImage: loaded
+          backgroundImage: loaded || failed
             ? "none"
             : "linear-gradient(110deg, #1a1612 0%, #1a1612 40%, #2a2118 50%, #1a1612 60%, #1a1612 100%)",
           backgroundSize: "200% 100%",
-          animation: loaded ? "none" : "hero-shimmer 1.8s linear infinite",
+          animation: loaded || failed ? "none" : "hero-shimmer 1.8s linear infinite",
           borderRadius: 0,
           willChange: "width, height, margin-left, border-radius, top",
           transition: "box-shadow .4s ease",
@@ -153,6 +158,7 @@ export const LocationHero = ({
           loading="eager"
           decoding="async"
           onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
           className="block w-full h-full"
           style={{
             objectFit: "cover",
@@ -162,6 +168,11 @@ export const LocationHero = ({
             transition: "opacity 0.6s ease",
           }}
         />
+        {failed && (
+          <p role="status" className="absolute inset-x-0 top-1/3 text-center text-sm text-white/70">
+            Foto niet beschikbaar
+          </p>
+        )}
         {/* gradient overlay */}
         <div
           className="absolute inset-0 pointer-events-none"

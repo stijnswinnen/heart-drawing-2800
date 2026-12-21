@@ -8,6 +8,7 @@ import { Heart, Share2 } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { parseFlickrEmbed } from "@/utils/flickr";
+import { LocationPhoto } from "@/components/LocationPhoto";
 
 type Profile = { id: string; name: string; };
 
@@ -172,7 +173,7 @@ export const LocationDetailsPanel = ({ location, onClose, heroAbove = false }: L
         const flickr = parseFlickrEmbed(location.image_path);
         if (!flickr) return null;
         const img = (
-          <img
+          <LocationPhoto
             src={flickr.imgSrc}
             alt={flickr.alt || location.name}
             className="w-full h-auto rounded-[14px] object-cover"

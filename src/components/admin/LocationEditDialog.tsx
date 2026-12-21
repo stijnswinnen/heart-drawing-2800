@@ -20,7 +20,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { parseFlickrEmbed } from "@/utils/flickr";
+import { parseFlickrEmbed, isValidFlickrPhotoUpdate } from "@/utils/flickr";
+import { LocationPhoto } from "@/components/LocationPhoto";
 
 interface LocationEditDialogProps {
   location: Tables<"locations"> | null;
@@ -48,6 +49,7 @@ export const LocationEditDialog = ({
     photo_session_hidden: false,
   });
   const [isSaving, setIsSaving] = useState(false);
+  const [imageError, setImageError] = useState<string | null>(null);
 
   // Fetch categories for the dropdown
   const { data: categories } = useQuery({
@@ -64,6 +66,7 @@ export const LocationEditDialog = ({
 
   useEffect(() => {
     if (location) {
+      setImageError(null);
       setFormData({
         name: location.name || "",
         summary: (location as any).summary || "",
@@ -81,6 +84,10 @@ export const LocationEditDialog = ({
 
   const handleSave = async () => {
     if (!location) return;
+    if (!isValidFlickrPhotoUpdate(formData.image_path, location.image_path)) {
+      setImageError("Plak geldige Flickr Markdown met een foto én een link naar de Flickr-fotopagina.");
+      return;
+    }
 
     setIsSaving(true);
     try {
@@ -107,6 +114,7 @@ export const LocationEditDialog = ({
   };
 
   const handleInputChange = (field: string, value: string) => {
+    if (field === "image_path") setImageError(null);
     setFormData(prev => ({
       ...prev,
       [field]: value
@@ -196,17 +204,20 @@ export const LocationEditDialog = ({
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="image_path">Flickr embedcode</Label>
+              <Label htmlFor="image_path">Flickr Markdown</Label>
               <small className="block text-xs text-muted-foreground -mt-1">
-                Plak hier de volledige Flickr-embedcode (via "Deel" → "Embed" op Flickr). De foto linkt dan automatisch terug naar Flickr, zoals de Flickr-voorwaarden vereisen.
+                Plak de Flickr Markdown met de foto en de link naar Flickr. De eventuele fototitel en vermelding van de fotograaf mogen blijven staan. Bestaande foto's blijven werken.
               </small>
               <Textarea
                 id="image_path"
                 value={formData.image_path}
                 onChange={(e) => handleInputChange("image_path", e.target.value)}
-                placeholder='<a data-flickr-embed="true" href="https://www.flickr.com/photos/..." title="..."><img src="https://live.staticflickr.com/..." width="2048" height="1365" alt="..."/></a><script async src="//embedr.flickr.com/assets/client-code.js" charset="utf-8"></script>'
+                placeholder='[![Grote Markt](https://live.staticflickr.com/65535/55360973454_2c00a8cf1b_h.jpg)](https://flic.kr/p/2sm4sEj "Grote Markt")'
+                aria-invalid={Boolean(imageError)}
+                aria-describedby={imageError ? "image-path-error" : undefined}
                 rows={4}
               />
+              {imageError && <p id="image-path-error" role="alert" className="text-sm text-destructive">{imageError}</p>}
             </div>
             
             <div className="space-y-2">
@@ -283,13 +294,10 @@ export const LocationEditDialog = ({
           {formData.image_path && parseFlickrEmbed(formData.image_path) && (
             <div className="space-y-2">
               <Label>Voorvertoning afbeelding</Label>
-              <img
+              <LocationPhoto
                 src={parseFlickrEmbed(formData.image_path)!.imgSrc}
                 alt="Preview"
                 className="w-full max-w-md h-32 object-cover rounded-lg"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
               />
             </div>
           )}

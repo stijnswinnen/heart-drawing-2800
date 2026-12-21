@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Check, X, Trash2, Edit } from "lucide-react";
 import { LocationRejectionDialog } from "./LocationRejectionDialog";
 import { parseFlickrEmbed } from "@/utils/flickr";
+import { LocationPhoto } from "@/components/LocationPhoto";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -133,7 +134,7 @@ export const LocationsGrid = ({
                    <TableCell>{location.description || "-"}</TableCell>
                     <TableCell>
                       {parseFlickrEmbed(location.image_path) ? (
-                        <img
+                        <LocationPhoto
                           src={parseFlickrEmbed(location.image_path)!.imgSrc}
                           alt={location.name}
                           className="w-16 h-12 object-cover rounded"
