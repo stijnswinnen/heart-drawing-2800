@@ -128,6 +128,40 @@ export const submitDrawing = async (
   const prefix = userId ? `u${userId.slice(0, 8)}` : 'anon';
   const fileName = `${prefix}_${crypto.randomUUID()}.png`;
     
+  // Visitors without an account cannot write to storage directly: the backend
+  // checks the submission and stores the file and the drawing for them.
+  if (!userId) {
+    const formData = new FormData();
+    formData.append('profileId', profileId);
+    formData.append('file', blob, 'heart.png');
+
+    const { data: result, error: fnError } = await supabase.functions.invoke(
+      'upload-anonymous-heart',
+      { body: formData }
+    );
+
+    if (fnError) {
+      console.error('Anonymous upload error:', fnError);
+      let code: string | undefined;
+      try {
+        code = (await (fnError as any).context?.json())?.code;
+      } catch {
+        code = undefined;
+      }
+      if (code === 'EMAIL_VERIFIED_LOGIN_REQUIRED') {
+        const err: any = new Error(
+          "Dit e-mailadres is al geregistreerd en geverifieerd. Log in om je hart te versturen."
+        );
+        err.code = "EMAIL_VERIFIED_LOGIN_REQUIRED";
+        throw err;
+      }
+      throw new Error("Uploaden van je tekening is mislukt. Probeer het opnieuw.");
+    }
+
+    console.log('Successfully submitted drawing');
+    return result.fileName as string;
+  }
+
   console.log('Uploading to storage with filename:', fileName);
 
   try {

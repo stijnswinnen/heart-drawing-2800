@@ -55,3 +55,7 @@ verify_jwt = false
 [[functions]]
 name = "admin-delete-user"
 verify_jwt = true
+
+[[functions]]
+name = "upload-anonymous-heart"
+verify_jwt = false
